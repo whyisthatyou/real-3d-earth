@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真实3D地球 · Real 3D Earth</title>
+<link rel="stylesheet" href="css/style.css">
+<!-- Three.js 核心 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Three.js 扩展 -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/CameraControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/OutlinePass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<!-- topojson + d3-geo 用于处理地理数据 -->
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.0/dist/d3-geo.min.js"></script>
+</head>
+<body>
+<!-- 3D 画布容器 -->
+<div id="container">
+  <canvas id="globeCanvas"></canvas>
+  
+  <!-- 顶部UI -->
+  <header class="top-bar">
+    <div class="title">
+      <span class="logo">🌍</span>
+      <h1>真实3D地球</h1>
+    </div>
+    <div class="controls">
+      <button id="autoRotate" class="control-btn">自动旋转</button>
+      <button id="resetView" class="control-btn">重置视角</button>
+    </div>
+  </header>
+
+  <!-- 搜索框 -->
+  <div class="search-panel">
+    <input type="text" id="searchInput" placeholder="搜索国家或省份...">
+    <button id="searchBtn">🔍</button>
+  </div>
+
+  <!-- 信息面板（点击后显示） -->
+  <div id="infoPanel" class="info-panel hidden">
+    <div class="info-header">
+      <h3 id="infoName">-</h3>
+      <span id="infoClose" class="close-btn">✕</span>
+    </div>
+    <div class="info-body">
+      <p><strong>类型：</strong><span id="infoType">-</span></p>
+      <p><strong>人口：</strong><span id="infoPopulation">-</span></p>
+      <p><strong>面积：</strong><span id="infoArea">-</span></p>
+      <p><strong>首都/省会：</strong><span id="infoCapital">-</span></p>
+    </div>
+  </div>
+
+  <!-- 右下角比例尺/提示 -->
+  <div class="hint-panel">
+    <p>🖱️ 拖拽旋转 · 滚轮缩放 · 点击查看详情</p>
+  </div>
+</div>
+
+<script src="js/globe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
