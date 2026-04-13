@@ -495,7 +495,8 @@ class Real3DEarth {
       const color = country.nameZh === '中国' ? 
         new THREE.Color(0xff6666) : new THREE.Color(0xffdd88);
       
-      this._drawBorderFeature(country.feature, R * 1.002, color, 0.6);
+      // 由于我们简化了数据，没有完整轮廓，用中心小圆点标记
+      this._drawCenterDot(country, R * 1.01, color, 6);
     });
   }
 
@@ -504,45 +505,39 @@ class Real3DEarth {
     
     this.provinces.forEach(province => {
       const color = new THREE.Color(0xffffff);
-      this._drawBorderFeature(province.feature, R * 1.003, color, 0.35);
+      // 省份用更小的点
+      this._drawCenterDot(province, R * 1.015, color, 3);
     });
   }
 
-  _drawBorderFeature(feature, radius, color, opacity) {
+  /**
+   * 在国家/省份中心绘制一个小圆点标记
+   */
+  _drawCenterDot(feature, radius, color, size) {
+    if (!feature.center) return;
+    
+    const [lng, lat] = feature.center;
     const R = radius;
-    const material = new THREE.LineBasicMaterial({
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lng + 180) * Math.PI / 180;
+    
+    const pos = new THREE.Vector3(
+      -R * Math.sin(phi) * Math.cos(theta),
+      R * Math.cos(phi),
+      R * Math.sin(phi) * Math.sin(theta)
+    );
+    
+    const geo = new THREE.SphereGeometry(size / 100 * R, 8, 8);
+    const mat = new THREE.MeshBasicMaterial({
       color: color,
       transparent: true,
-      opacity: opacity
+      opacity: 0.8
     });
-
-    const drawRing = (coords) => {
-      const points = coords.map(([lng, lat]) => {
-        const phi = (90 - lat) * Math.PI / 180;
-        const theta = (lng + 180) * Math.PI / 180;
-        return new THREE.Vector3(
-          -R * Math.sin(phi) * Math.cos(theta),
-          R * Math.cos(phi),
-          R * Math.sin(phi) * Math.sin(theta)
-        );
-      });
-      
-      if (points.length < 2) continue;
-      
-      const geometry = new THREE.BufferGeometry().setFromPoints(points);
-      const line = new THREE.Line(geometry, material);
-      line.userData = { countryId: this.id };
-      this.bordersGroup.add(line);
-      this.borderMeshes.push(line);
-    };
-
-    if (feature.geometry.type === 'Polygon') {
-      feature.geometry.coordinates.forEach(ring => drawRing(ring));
-    } else if (feature.geometry.type === 'MultiPolygon') {
-      feature.geometry.coordinates.forEach(poly => {
-        poly.forEach(ring => drawRing(ring));
-      });
-    }
+    const sphere = new THREE.Mesh(geo, mat);
+    sphere.position.copy(pos);
+    sphere.userData = { feature };
+    this.bordersGroup.add(sphere);
+    this.borderMeshes.push(sphere);
   }
 
   _createCountryLabels() {
